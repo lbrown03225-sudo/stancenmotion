@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Stance Motion Wrestling Trainer</title>
+  <style>
+    body {
+      background: #111;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 20px;
+    }
+
+    h1 { font-size: 32px; margin-bottom: 20px; }
+
+    .card {
+      background: #222;
+      padding: 20px;
+      border-radius: 15px;
+      margin: 20px auto;
+      width: 90%;
+      max-width: 400px;
+      box-shadow: 0px 0px 20px rgba(255,255,255,0.1);
+    }
+
+    #command { font-size: 48px; color: #00eaff; margin-top: 10px; }
+    #timer { font-size: 40px; margin-top: 10px; }
+
+    button {
+      padding: 15px 25px;
+      font-size: 22px;
+      background: #00eaff;
+      border: none;
+      border-radius: 10px;
+      color: black;
+      font-weight: bold;
+      margin-top: 20px;
+      width: 80%;
+    }
+
+    input {
+      padding: 10px;
+      width: 120px;
+      font-size: 20px;
+      border-radius: 8px;
+      border: none;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>🥋 Stance Motion Wrestling Trainer</h1>
+
+<div class="card">
+  <label>Set Timer (seconds)</label><br>
+  <input id="timeInput" type="number" value="30" min="5">
+  <br><br>
+  <button id="startBtn">START</button>
+</div>
+
+<div class="card">
+  <div>Command:</div>
+  <div id="command">---</div>
+</div>
+
+<div class="card">
+  <div>Time Left:</div>
+  <div id="timer">0</div>
+</div>
+
+<script>
+console.log("Script loaded");   // DEBUG LOG
+
+let drills = ["Low Single", "Shot", "Sprawl", "Down Block", "Burpee"];
+let timerInterval = null;
+let commandInterval = null;
+let timeLeft = 0;
+
+// START BUTTON HANDLER
+document.getElementById("startBtn").addEventListener("click", () => {
+    console.log("Start button clicked");   // DEBUG
+    startWorkout();
+});
+
+function startWorkout() {
+    console.log("startWorkout() running");  // DEBUG
+
+    clearInterval(timerInterval);
+    clearInterval(commandInterval);
+
+    timeLeft = parseInt(document.getElementById("timeInput").value);
+
+    if (isNaN(timeLeft) || timeLeft <= 0) {
+        alert("Enter a valid time.");
+        return;
+    }
+
+    document.getElementById("timer").innerText = timeLeft;
+
+    // Countdown
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        document.getElementById("timer").innerText = timeLeft;
+
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            clearInterval(commandInterval);
+            document.getElementById("command").innerText = "DONE!";
+        }
+    }, 1000);
+
+    startRandomCommands();
+}
+
+function startRandomCommands() {
+    changeCommand();
+
+    function scheduleNext() {
+        let delay = Math.floor(Math.random() * 9) + 2;  // 2–10 sec
+        commandInterval = setTimeout(() => {
+            changeCommand();
+            scheduleNext();
+        }, delay * 1000);
+    }
+
+    scheduleNext();
+}
+
+function changeCommand() {
+    let randomIndex = Math.floor(Math.random() * drills.length);
+    let selected = drills[randomIndex];
+    document.getElementById("command").innerText = selected;
+
+    // vibrate on command
+    if (navigator.vibrate) navigator.vibrate(150);
+}
+</script>
+
+</body>
+</html>
+
